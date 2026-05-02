@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>NitroFit ULTIMATE</title>
+    
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#0f0f13">
+    
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&family=Outfit:wght@900&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        :root {
+            --bg: #0a0a0c;
+            --card-bg: #16161a;
+            --primary: #00f0ff;
+            --accent: #7000ff;
+            --text: #ffffff;
+            --text-dim: #94a3b8;
+            --border: rgba(255, 255, 255, 0.05);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            overflow: hidden;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            padding: 30px 20px 15px;
+            background: rgba(10, 10, 12, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border);
+            z-index: 100;
+        }
+
+        h1 { font-family: 'Outfit', sans-serif; font-size: 24px; letter-spacing: -1px; }
+        h1 span { color: var(--primary); }
+
+        .main-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 15px 15px 100px;
+        }
+
+        .tab-content { display: none; }
+        .tab-content.active { display: block; animation: fadeIn 0.3s ease; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* --- KATEGORIJE VEŽBI --- */
+        .category-card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            margin-bottom: 15px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+        }
+
+        .category-header {
+            padding: 15px 20px;
+            background: rgba(255,255,255,0.02);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+        }
+
+        .category-header h2 { font-size: 16px; display: flex; align-items: center; gap: 10px; }
+        .category-header i { color: var(--primary); }
+
+        .exercise-list { padding: 10px; display: none; }
+        .exercise-list.open { display: block; }
+
+        .ex-item {
+            background: rgba(255,255,255,0.03);
+            margin-bottom: 8px;
+            padding: 12px 15px;
+            border-radius: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid transparent;
+        }
+        .ex-item:active { border-color: var(--primary); background: rgba(0,240,255,0.05); }
+
+        .ex-item h4 { font-size: 14px; margin-bottom: 2px; }
+        .ex-item p { font-size: 11px; color: var(--text-dim); }
+        
+        .type-tag { font-size: 9px; padding: 3px 7px; border-radius: 6px; font-weight: 700; text-transform: uppercase; }
+        .tag-db { background: rgba(0, 240, 255, 0.1); color: var(--primary); }
+        .tag-bar { background: rgba(112, 0, 255, 0.1); color: #a855f7; }
+
+        /* --- TAJMER & DNEVNIK --- */
+        .timer-box { text-align: center; padding: 40px 20px; }
+        #time-display { font-size: 70px; font-weight: 900; font-family: 'Outfit'; color: var(--primary); margin: 20px 0; }
+        
+        .btn { padding: 16px; border-radius: 12px; border: none; font-weight: 700; font-size: 14px; cursor: pointer; transition: 0.2s; }
+        .btn-p { background: var(--primary); color: #000; width: 100%; }
+        .btn-s { background: rgba(255,255,255,0.05); color: #fff; margin-top: 10px; width: 100%; }
+
+        .log-input { width: 100%; padding: 15px; border-radius: 12px; background: #000; border: 1px solid var(--border); color: #fff; margin-bottom: 10px; }
+
+        /* --- NAVIGACIJA --- */
+        nav {
+            position: fixed; bottom: 0; width: 100%; background: #0f0f13;
+            display: flex; justify-content: space-around; padding: 15px 0 30px;
+            border-top: 1px solid var(--border);
+        }
+        .nav-link { color: var(--text-dim); text-decoration: none; font-size: 10px; display: flex; flex-direction: column; align-items: center; gap: 5px; }
+        .nav-link.active { color: var(--primary); }
+
+        /* Modal */
+        #modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); display: none; z-index: 1000; padding: 40px 20px; }
+        .modal-card { background: var(--card-bg); padding: 30px; border-radius: 20px; position: relative; }
+        .close-btn { position: absolute; top: 15px; right: 15px; color: var(--text-dim); }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>NITRO<span>FIT</span> ULTIMATE</h1>
+    </header>
+
+    <div class="main-content">
+        <div id="tab-exercises" class="tab-content active">
+            
+            <div class="category-card">
+                <div class="category-header" onclick="toggleCat(this)">
+                    <h2><i data-lucide="shield"></i> GRUDI (Chest)</h2>
+                    <i data-lucide="chevron-down"></i>
+                </div>
+                <div class="exercise-list">
+                    <div class="ex-item" onclick="showEx('Bench sa bućicama', 'Lezi na klupu ili pod. Potiskuj bućice pravo iznad grudi. Kontroliši spuštanje.')"><div><h4>Dumbbell Press</h4><p>Bućice - Srednji deo</p></div><span class="type-tag tag-db">DB</span></div>
+                    <div class="ex-item" onclick="showEx('Kosi potisak bućicama', 'Klupa pod uglom 30-45 stepeni. Pogađa gornji deo grudi.')"><div><h4>Incline DB Press</h4><p>Bućice - Gornji deo</p></div><span class="type-tag tag-db">DB</span></div>
+                    <div class="ex-item" onclick="showEx('Razvlačenje bućicama', 'Širi ruke kao da grliš drvo. Ne savijaj laktove previše.')"><div><h4>Dumbbell Flyes</h4><p>Bućice - Širina</p></div><span class="type-tag tag-db">DB</span></div>
+                    <div class="ex-item" onclick="showEx('Propadanja na razboju', 'Nagneti se napred da više pogodiš grudi nego triceps.')"><div><h4>Dips (Chest focus)</h4><p>Šipke - Donji deo</p></div><span class="type-tag tag-bar">BAR</span></div>
+                    <div class="ex-item" onclick="showEx('Sklekovi (Široki)', 'Ruke šire od ramena. Klasična vežba za snagu.')"><div><h4>Wide Pushups</h4><p>Pod - Masa</p></div><span class="type-tag tag-bar">BW</span></div>
+                </div>
+            </div>
+
+            <div class="category-card">
+                <div class="category-header" onclick="toggleCat(this)">
+                    <h2><i data-lucide="layers"></i> LEĐA (Back)</h2>
+                    <i data-lucide="chevron-down"></i>
+                </div>
+                <div class="exercise-list">
+                    <div class="ex-item" onclick="showEx('Zgibovi (Široki)', 'Najbolja vežba za širinu leđa.')"><div><h4>Pull-ups</h4><p>Vratilo - Širina</p></div><span class="type-tag tag-bar">BAR</span></div>
+                    <div class="ex-item" onclick="showEx('Zgibovi (Uski podhvat)', 'Fokus na donji deo latisimusa i biceps.')"><div><h4>Chin-ups</h4><p>Vratilo - Debljina</p></div><span class="type-tag tag-bar">BAR</span></div>
+                    <div class="ex-item" onclick="showEx('Veslanje u pretklonu', 'Povlači bućice ka kuku, ne ka grudima.')"><div><h4>Bent Over DB Row</h4><p>Bućice - Sredina</p></div><span class="type-tag tag-db">DB</span></div>
+                    <div class="ex-item" onclick="showEx('Jednoručno veslanje', 'Osloni se jednom rukom, drugom vuci bućicu.')"><div><h4>Single Arm Row</h4><p>Bućice - Latovi</p></div><span class="type-tag tag-db">DB</span></div>
+                    <div class="ex-item" onclick="showEx('Mrtvo dizanje bućicama', 'Drži leđa prava, radi iz kukova.')"><div><h4>DB Deadlift</h4><p>Bućice - Donja leđa</p></div><span class="type-tag tag-db">DB</span></div>
+                </div>
+            </div>
+
+            <div class="category-card">
+                <div class="category-header" onclick="toggleCat(this)">
+                    <h2><i data-lucide="user"></i> RAMENA (Shoulders)</h2>
+                    <i data-lucide="chevron-down"></i>
+                </div>
+                <div class="exercise-list">
+                    <div class="ex-item" onclick="showEx('Rameni potisak sedneći', 'Potisak bućica iznad glave.')"><div><h4>Shoulder Press</h4><p>Bućice - Prednje/Srednje</p></div><span class="type-tag tag-db">DB</span></div>
+                    <div class="ex-item" onclick="showEx('Lateralno podizanje', 'Podiži bućice u stranu do visine ramena.')"><div><h4>Lateral Raises</h4><p>Bućice - Srednje rame</p></div><span class="type-tag tag-db">DB</span></div>
+                    <div class="ex-item" onclick="showEx('Prednje podizanje', 'Podiži bućicu pravo ispred sebe.')"><div><h4>Front Raises</h4><p>Bućice - Prednje rame</p></div><span class="type-tag tag-db">DB</span></div>
+                    <div class="ex-item" onclick="showEx('Zadnje rame u pretklonu', 'Mali tegovi, fokus na zadnji deo ramena.')"><div><h4>Rear Delt Flyes</h4><p>Bućice - Zadnje rame</p></div><span class="type-tag tag-db">DB</span></div>
+                    <div class="ex-item" onclick="showEx('Pike Pushups', 'Sklekovi pod uglom gde su kukovi visoko.')"><div><h4>Pike Pushups</h4><p>Pod - Snaga ramena</p></div><span class="type-tag tag-bar">BW</span></div>
+                </div>
+            </div>
+
+            <div class="category-card">
+                <div class="category-header" onclick="toggleCat(this)">
+                    <h2><i data-lucide="armchair"></i> BICEPS (Arms)</h2>
+                    <i data-lucide="chevron-down"></i>
+                </div>
+                <div class="exercise-list">
+                    <div class="ex-item" onclick="showEx('Standardni pregib', 'Rotiraj zglob dok podižeš.')"><div><h4>DB Bicep Curl</h4><p>Bućice - Masa</p></div><span class="type-tag tag-db">DB</span></div>
+                    <div class="ex-item" onclick="showEx('Hammer pregib', 'Drži bućice kao čekić. Radi i podlaktica.')"><div><h4>Hammer Curls</h4><p>Bućice - Širina ruke</p></div><span class="type-tag tag-db">DB</span></div>
+                    <div class="ex-item" onclick="showEx('Koncentracioni pregib', 'Sedi i nasloni lakat na unutrašnju stranu noge.')"><div><h4>Concentration Curl</h4><p>Bućice - Vrh bicepsa</p></div><span class="type-tag tag-db">DB</span></div>
+                </div>
+            </div>
+
+            <div class="category-card">
+                <div class="category-header" onclick="toggleCat(this)">
+                    <h2><i data-lucide="Zap"></i> TRICEPS</h2>
+                    <i data-lucide="chevron-down"></i>
+                </div>
+                <div class="exercise-list">
+                    <div class="ex-item" onclick="showEx('Ekstenzija iza glave', 'Drži bućicu obema rukama, spuštaj iza glave.')"><div><h4>Overhead Extension</h4><p>Bućice - Duga glava</p></div><span class="type-tag tag-db">DB</span></div>
+                    <div class="ex-item" onclick="showEx('Uski sklekovi', 'Ruke blizu jedna drugoj (dijamant).')"><div><h4>Diamond Pushups</h4><p>Pod - Triceps snaga</p></div><span class="type-tag tag-bar">BW</span></div>
+                    <div class="ex-item" onclick="showEx('Propadači na klupi', 'Ruke na klupi iza tebe, noge ispred.')"><div><h4>Bench Dips</h4><p>Klupa - Masa</p></div><span class="type-tag tag-bar">BW</span></div>
+                </div>
+            </div>
+
+        </div>
+
+        <div id="tab-timer" class="tab-content">
+            <div class="timer-box">
+                <p style="color:var(--text-dim)">PAUZA IZMEĐU SERIJA</p>
+                <div id="time-display">01:30</div>
+                <button class="btn btn-p" onclick="startTimer()">START</button>
+                <button class="btn btn-s" onclick="resetTimer()">RESET</button>
+            </div>
+        </div>
+
+        <div id="tab-log" class="tab-content">
+            <div style="padding:10px;">
+                <h3 style="margin-bottom:15px;">DNEVNIK TRENINGA</h3>
+                <textarea id="logText" class="log-input" rows="4" placeholder="Upiši šta si radio..."></textarea>
+                <button class="btn btn-p" onclick="saveLog()">SAČUVAJ</button>
+                <div id="history" style="margin-top:20px;"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal">
+        <div class="modal-card">
+            <div class="close-btn" onclick="closeModal()"><i data-lucide="x"></i></div>
+            <h2 id="m-title" style="color:var(--primary); margin-bottom:15px;"></h2>
+            <p id="m-desc" style="line-height:1.6; color:var(--text-dim);"></p>
+        </div>
+    </div>
+
+    <nav>
+        <a href="#" class="nav-link active" onclick="switchTab('tab-exercises', this)"><i data-lucide="dumbbell"></i>VEŽBE</a>
+        <a href="#" class="nav-link" onclick="switchTab('tab-timer', this)"><i data-lucide="timer"></i>TAJMER</a>
+        <a href="#" class="nav-link" onclick="switchTab('tab-log', this)"><i data-lucide="clipboard-list"></i>DNEVNIK</a>
+    </nav>
+
+    <script>
+        lucide.createIcons();
+
+        function switchTab(id, el) {
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.nav-link').forEach(n => n.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            el.classList.add('active');
+        }
+
+        function toggleCat(el) {
+            const list = el.nextElementSibling;
+            const icon = el.querySelector('[data-lucide="chevron-down"]');
+            list.classList.toggle('open');
+        }
+
+        function showEx(title, desc) {
+            document.getElementById('m-title').innerText = title;
+            document.getElementById('m-desc').innerText = desc;
+            document.getElementById('modal').style.display = 'block';
+        }
+
+        function closeModal() { document.getElementById('modal').style.display = 'none'; }
+
+        // Tajmer
+        let timeLeft = 90;
+        let timer = null;
+        function startTimer() {
+            if(timer) return;
+            timer = setInterval(() => {
+                timeLeft--;
+                let m = Math.floor(timeLeft/60);
+                let s = timeLeft%60;
+                document.getElementById('time-display').innerText = `${m}:${s<10?'0':''}${s}`;
+                if(timeLeft<=0) { clearInterval(timer); alert("KRAJ PAUZE!"); resetTimer(); }
+            }, 1000);
+        }
+        function resetTimer() { clearInterval(timer); timer=null; timeLeft=90; document.getElementById('time-display').innerText = "01:30"; }
+
+        // Dnevnik
+        function saveLog() {
+            const txt = document.getElementById('logText').value;
+            if(!txt) return;
+            const logs = JSON.parse(localStorage.getItem('logs') || '[]');
+            logs.push({ date: new Date().toLocaleDateString(), text: txt });
+            localStorage.setItem('logs', JSON.stringify(logs));
+            document.getElementById('logText').value = '';
+            renderLogs();
+        }
+        function renderLogs() {
+            const logs = JSON.parse(localStorage.getItem('logs') || '[]');
+            document.getElementById('history').innerHTML = logs.reverse().map(l => `
+                <div style="background:rgba(255,255,255,0.02); padding:10px; border-radius:10px; margin-bottom:10px; border-left:2px solid var(--primary)">
+                    <small style="color:var(--primary)">${l.date}</small>
+                    <p style="font-size:14px;">${l.text}</p>
+                </div>
+            `).join('');
+        }
+        renderLogs();
+    </script>
+</body>
+          </html>
+          
